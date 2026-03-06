@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layer10 Memory System - Graph Visualization</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .header {
+            background: #1e293b;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .header .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .controls input, .controls select, .controls button {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            border: 1px solid #334155;
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .controls button {
+            background: #3b82f6;
+            border: none;
+            cursor: pointer;
+        }
+
+        .controls button:hover {
+            background: #2563eb;
+        }
+
+        .main {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+
+        .sidebar {
+            width: 350px;
+            background: #1e293b;
+            border-right: 1px solid #334155;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            padding: 1rem;
+            border-bottom: 1px solid #334155;
+        }
+
+        .sidebar-section h3 {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            margin-bottom: 0.75rem;
+        }
+
+        .entity-card, .claim-card, .evidence-card {
+            background: #334155;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+        }
+
+        .entity-card:hover, .claim-card:hover, .evidence-card:hover {
+            background: #475569;
+        }
+
+        .entity-card .name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .entity-card .type {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .claim-card .attribute {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .claim-card .value {
+            font-size: 0.875rem;
+        }
+
+        .evidence-card .quote {
+            font-style: italic;
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+
+        .graph-container {
+            flex: 1;
+            position: relative;
+        }
+
+        #graph {
+            width: 100%;
+            height: 100%;
+        }
+
+        .node {
+            cursor: pointer;
+        }
+
+        .node circle {
+            stroke: #fff;
+            stroke-width: 2px;
+        }
+
+        .node text {
+            font-size: 12px;
+            fill: #e2e8f0;
+            pointer-events: none;
+        }
+
+        .link {
+            stroke: #475569;
+            stroke-opacity: 0.6;
+        }
+
+        .node.entity circle {
+            fill: #3b82f6;
+        }
+
+        .node.claim circle {
+            fill: #10b981;
+        }
+
+        .node.artifact circle {
+            fill: #f59e0b;
+        }
+
+        .conflict-badge {
+            background: #ef4444;
+            color: white;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-size: 0.625rem;
+            margin-left: 0.5rem;
+        }
+
+        .time-filter {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .time-filter label {
+            font-size: 0.875rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #94a3b8;
+        }
+
+        .status-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1e293b;
+            padding: 0.5rem 1rem;
+            border-top: 1px solid #334155;
+            font-size: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Layer10 Memory System</h1>
+        <div class="controls">
+            <input type="text" id="searchInput" placeholder="Search entities...">
+            <select id="entityTypeFilter">
+                <option value="">All Types</option>
+                <option value="Person">Person</option>
+                <option value="Component">Component</option>
+                <option value="Concept">Concept</option>
+            </select>
+            <div class="time-filter">
+                <label>As of:</label>
+                <input type="datetime-local" id="asOfFilter">
+            </div>
+            <button onclick="queryMemory()">Query</button>
+            <button onclick="loadSampleData()">Load Sample</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <h3>Entities <span id="entityCount">(0)</span></h3>
+                <div id="entitiesList"></div>
+            </div>
+            <div class="sidebar-section">
+                <h3>Claims <span id="claimCount">(0)</span></h3>
+                <div id="claimsList"></div>
+            </div>
+            <div class="sidebar-section">
+                <h3>Evidence</h3>
+                <div id="evidenceList"></div>
+            </div>
+            <div class="sidebar-section">
+                <h3>Conflicts <span id="conflictCount" class="conflict-badge">0</span></h3>
+                <div id="conflictsList"></div>
+            </div>
+        </div>
+
+        <div class="graph-container">
+            <svg id="graph"></svg>
+            <div class="status-bar">
+                <span id="statusText">Ready</span>
+                <span id="timestamp"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/v1';
+        let currentData = { entities: [], claims: [], evidence: [], conflicts: [] };
+
+        // Initialize graph
+        const svg = d3.select('#graph');
+        const width = svg.node().getBoundingClientRect().width;
+        const height = svg.node().getBoundingClientRect().height;
+
+        svg.attr('viewBox', [0, 0, width, height]);
+
+        const g = svg.append('g');
+        const zoom = d3.zoom()
+            .scaleExtent([0.1, 4])
+            .on('zoom', (event) => g.attr('transform', event.transform));
+        svg.call(zoom);
+
+        const simulation = d3.forceSimulation()
+            .force('link', d3.forceLink().id(d => d.id).distance(100))
+            .force('charge', d3.forceManyBody().strength(-300))
+            .force('center', d3.forceCenter(width / 2, height / 2))
+            .force('collision', d3.forceCollide().radius(30));
+
+        async function queryMemory() {
+            const query = document.getElementById('searchInput').value || 'all';
+            const asOf = document.getElementById('asOfFilter').value;
+
+            setStatus('Querying...');
+
+            try {
+                const payload = { query };
+                if (asOf) {
+                    payload.as_of = new Date(asOf).toISOString();
+                }
+
+                const response = await fetch(`${API_BASE}/query`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                currentData = await response.json();
+                displayResults(currentData);
+                renderGraph(currentData);
+                setStatus(`Found ${currentData.entities.length} entities`);
+            } catch (error) {
+                setStatus('Error: ' + error.message);
+                console.error(error);
+            }
+        }
+
+        function displayResults(data) {
+            // Display entities
+            const entitiesHtml = data.entities.map(e => `
+                <div class="entity-card" onclick="highlightEntity('${e.entity_id}')">
+                    <div class="name">${e.name}</div>
+                    <div class="type">${e.entity_type}</div>
+                </div>
+            `).join('');
+            document.getElementById('entitiesList').innerHTML = entitiesHtml;
+            document.getElementById('entityCount').textContent = `(${data.entities.length})`;
+
+            // Display claims
+            const claimsHtml = data.claims.map(c => `
+                <div class="claim-card">
+                    <div class="attribute">${c.attribute}</div>
+                    <div class="value">${JSON.stringify(c.value)} (confidence: ${c.confidence.toFixed(2)})</div>
+                </div>
+            `).join('');
+            document.getElementById('claimsList').innerHTML = claimsHtml;
+            document.getElementById('claimCount').textContent = `(${data.claims.length})`;
+
+            // Display evidence
+            const evidenceHtml = data.evidence.slice(0, 5).map(e => `
+                <div class="evidence-card">
+                    <div class="quote">"${e.excerpt}"</div>
+                    <div style="font-size: 0.75rem; margin-top: 0.25rem;">Source: ${e.source_id}</div>
+                </div>
+            `).join('');
+            document.getElementById('evidenceList').innerHTML = evidenceHtml;
+
+            // Display conflicts
+            const conflictsHtml = data.conflicts.map(c => `
+                <div style="background: #7f1d1d; padding: 0.75rem; border-radius: 0.375rem; margin-bottom: 0.5rem;">
+                    <div style="font-weight: 600;">${c.attribute}</div>
+                    <div style="font-size: 0.75rem;">Values: ${c.conflicting_values.join(', ')}</div>
+                </div>
+            `).join('');
+            document.getElementById('conflictsList').innerHTML = conflictsHtml;
+            document.getElementById('conflictCount').textContent = data.conflicts.length;
+        }
+
+        function renderGraph(data) {
+            // Build graph structure
+            const nodes = [];
+            const links = [];
+
+            // Add entity nodes
+            data.entities.forEach(e => {
+                nodes.push({
+                    id: e.entity_id,
+                    type: 'entity',
+                    name: e.name,
+                    entityType: e.entity_type
+                });
+            });
+
+            // Add claim nodes and links
+            data.claims.forEach(c => {
+                const claimId = `claim-${c.claim_id}`;
+                nodes.push({
+                    id: claimId,
+                    type: 'claim',
+                    name: `${c.attribute}: ${JSON.stringify(c.value)}`
+                });
+                links.push({
+                    source: c.entity_id,
+                    target: claimId,
+                    type: 'has_claim'
+                });
+            });
+
+            // Add artifact nodes for evidence
+            const artifactIds = new Set();
+            data.evidence.forEach(e => {
+                if (!artifactIds.has(e.source_id)) {
+                    artifactIds.add(e.source_id);
+                    nodes.push({
+                        id: e.source_id,
+                        type: 'artifact',
+                        name: e.source_id
+                    });
+                }
+            });
+
+            // Clear previous graph
+            g.selectAll('*').remove();
+
+            // Create links
+            const link = g.append('g')
+                .selectAll('line')
+                .data(links)
+                .join('line')
+                .attr('class', 'link');
+
+            // Create nodes
+            const node = g.append('g')
+                .selectAll('g')
+                .data(nodes)
+                .join('g')
+                .attr('class', d => `node ${d.type}`)
+                .call(d3.drag()
+                    .on('start', dragstarted)
+                    .on('drag', dragged)
+                    .on('end', dragended));
+
+            node.append('circle')
+                .attr('r', 20);
+
+            node.append('text')
+                .attr('dy', 30)
+                .text(d => d.name.length > 20 ? d.name.substring(0, 20) + '...' : d.name);
+
+            // Update simulation
+            simulation.nodes(nodes).on('tick', () => {
+                link
+                    .attr('x1', d => d.source.x)
+                    .attr('y1', d => d.source.y)
+                    .attr('x2', d => d.target.x)
+                    .attr('y2', d => d.target.y);
+
+                node
+                    .attr('transform', d => `translate(${d.x},${d.y})`);
+            });
+
+            simulation.force('link').links(links);
+            simulation.alpha(1).restart();
+        }
+
+        function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+
+        function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+
+        function highlightEntity(entityId) {
+            // Could expand to highlight connected nodes
+            setStatus(`Selected entity: ${entityId}`);
+        }
+
+        function setStatus(text) {
+            document.getElementById('statusText').textContent = text;
+        }
+
+        function updateTimestamp() {
+            document.getElementById('timestamp').textContent = new Date().toISOString();
+        }
+
+        async function loadSampleData() {
+            setStatus('Loading sample data...');
+
+            // Create sample entities, claims, and evidence
+            const sampleData = {
+                entities: [
+                    { entity_id: '1', name: 'PodSecurityPolicy', entity_type: 'Component' },
+                    { entity_id: '2', name: 'Kubernetes', entity_type: 'Concept' },
+                    { entity_id: '3', name: 'v1.25', entity_type: 'Concept' }
+                ],
+                claims: [
+                    {
+                        claim_id: 'c1',
+                        entity_id: '1',
+                        attribute: 'status',
+                        value: 'deprecated',
+                        confidence: 0.95
+                    },
+                    {
+                        claim_id: 'c2',
+                        entity_id: '1',
+                        attribute: 'removal_version',
+                        value: 'v1.25',
+                        confidence: 0.90
+                    }
+                ],
+                evidence: [
+                    {
+                        source_id: 'kubernetes-enhancement-123',
+                        excerpt: 'PodSecurityPolicy will be deprecated in v1.25'
+                    }
+                ],
+                conflicts: []
+            };
+
+            currentData = sampleData;
+            displayResults(sampleData);
+            renderGraph(sampleData);
+            setStatus('Sample data loaded');
+        }
+
+        // Initialize
+        updateTimestamp();
+        setInterval(updateTimestamp, 1000);
+        setStatus('Ready - Enter query or load sample data');
+    </script>
+</body>
+</html>

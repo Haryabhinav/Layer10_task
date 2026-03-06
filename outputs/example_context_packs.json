@@ -1,0 +1,162 @@
+{
+  "What is DRA in Kubernetes?": {
+    "entities_count": 10,
+    "claims_count": 139,
+    "evidence_count": 139,
+    "provenance": [
+      "kubernetes-issue-136520",
+      "kubernetes-issue-137432",
+      "kubernetes-issue-137355"
+    ],
+    "entities": [
+      {
+        "id": "ed779d32-a85f-4923-a8ec-0f911b3ad7a3",
+        "name": "Issue #136520",
+        "type": "Concept"
+      },
+      {
+        "id": "3040d229-2855-4c5e-b4f6-c44b53ca2c9e",
+        "name": "Issue #137432",
+        "type": "Component"
+      },
+      {
+        "id": "30c7d3bb-2d20-4926-857c-55a0b56c1b72",
+        "name": "pull-kubernetes-dra-integration test",
+        "type": "Component"
+      }
+    ],
+    "sample_claims": [
+      {
+        "attribute": "has state",
+        "value": "closed",
+        "confidence": 1.0
+      },
+      {
+        "attribute": "has author",
+        "value": "KunWuLuan",
+        "confidence": 1.0
+      }
+    ]
+  },
+  "How does kubectl wait work?": {
+    "entities_count": 10,
+    "claims_count": 23,
+    "evidence_count": 23,
+    "provenance": [
+      "kubernetes-issue-136520",
+      "kubernetes-issue-137355",
+      "kubernetes-issue-134996",
+      "kubernetes-issue-136664",
+      "kubernetes-issue-134997"
+    ],
+    "entities": [
+      {
+        "id": "0823a56d-aade-4c04-8115-909362cf5842",
+        "name": "kubectl describe",
+        "type": "Component"
+      },
+      {
+        "id": "a09cb79a-0370-4acb-9ad4-d2c8d040f28b",
+        "name": "kubernetes/kubectl#1815",
+        "type": "Concept"
+      },
+      {
+        "id": "6895ba1a-0492-44fd-83a3-09f5940b3a5a",
+        "name": "kubectl resource helpers",
+        "type": "Component"
+      }
+    ],
+    "sample_claims": [
+      {
+        "attribute": "deprecated in favor of",
+        "value": "k8s.io/component-helpers/resource.PodRequests and ",
+        "confidence": 0.95
+      },
+      {
+        "attribute": "asks_about_typo",
+        "value": "/ok-to-trest",
+        "confidence": 0.95
+      }
+    ]
+  },
+  "What are the test failures mentioned?": {
+    "entities_count": 10,
+    "claims_count": 15,
+    "evidence_count": 15,
+    "provenance": [
+      "kubernetes-issue-136520",
+      "kubernetes-issue-136568",
+      "kubernetes-issue-137432",
+      "kubernetes-issue-134048"
+    ],
+    "entities": [
+      {
+        "id": "70a87e12-4f00-41be-8003-435ff666bcfe",
+        "name": "TestDescribeNodeWithPodLevelResources",
+        "type": "Concept"
+      },
+      {
+        "id": "30c7d3bb-2d20-4926-857c-55a0b56c1b72",
+        "name": "pull-kubernetes-dra-integration test",
+        "type": "Component"
+      },
+      {
+        "id": "e0202cfd-170c-4be7-bf69-98d759f22df3",
+        "name": "b.TestPod",
+        "type": "Component"
+      }
+    ],
+    "sample_claims": [
+      {
+        "attribute": "verifies",
+        "value": "describeNodeResource works correctly",
+        "confidence": 0.95
+      },
+      {
+        "attribute": "applies when",
+        "value": "pods have pod-level resources (Spec.Resources) con",
+        "confidence": 0.95
+      }
+    ]
+  },
+  "What is PodSecurityPolicy?": {
+    "entities_count": 10,
+    "claims_count": 247,
+    "evidence_count": 247,
+    "provenance": [
+      "kubernetes-issue-136520",
+      "kubernetes-issue-137432",
+      "kubernetes-issue-137349",
+      "kubernetes-issue-137355"
+    ],
+    "entities": [
+      {
+        "id": "ed779d32-a85f-4923-a8ec-0f911b3ad7a3",
+        "name": "Issue #136520",
+        "type": "Concept"
+      },
+      {
+        "id": "3040d229-2855-4c5e-b4f6-c44b53ca2c9e",
+        "name": "Issue #137432",
+        "type": "Component"
+      },
+      {
+        "id": "0c887ee5-faba-48bf-a853-a58c5252734f",
+        "name": "Issue #137429",
+        "type": "Component"
+      }
+    ],
+    "sample_claims": [
+      {
+        "attribute": "has state",
+        "value": "closed",
+        "confidence": 1.0
+      },
+      {
+        "attribute": "has author",
+        "value": "KunWuLuan",
+        "confidence": 1.0
+      }
+    ]
+  }
+}
