@@ -30,6 +30,7 @@ env/
 .venv
 
 # Testing
+tests/
 .pytest_cache/
 .coverage
 htmlcov/
@@ -69,3 +70,5 @@ nul
 *.md
 !QUICK_START.md
 !README.md
+!SYSTEM_DESIGN.md
+!REPRODUCIBILITY_GUIDE.md

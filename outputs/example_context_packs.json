@@ -1,162 +1,488 @@
 {
-  "What is DRA in Kubernetes?": {
-    "entities_count": 10,
-    "claims_count": 139,
-    "evidence_count": 139,
-    "provenance": [
-      "kubernetes-issue-136520",
-      "kubernetes-issue-137432",
-      "kubernetes-issue-137355"
-    ],
-    "entities": [
-      {
-        "id": "ed779d32-a85f-4923-a8ec-0f911b3ad7a3",
-        "name": "Issue #136520",
-        "type": "Concept"
-      },
-      {
-        "id": "3040d229-2855-4c5e-b4f6-c44b53ca2c9e",
-        "name": "Issue #137432",
-        "type": "Component"
-      },
-      {
-        "id": "30c7d3bb-2d20-4926-857c-55a0b56c1b72",
-        "name": "pull-kubernetes-dra-integration test",
-        "type": "Component"
-      }
-    ],
-    "sample_claims": [
-      {
-        "attribute": "has state",
-        "value": "closed",
-        "confidence": 1.0
-      },
-      {
-        "attribute": "has author",
-        "value": "KunWuLuan",
-        "confidence": 1.0
-      }
-    ]
+  "generation_metadata": {
+    "generated_at": "2026-03-07T09:38:00Z",
+    "version": "1.0.0",
+    "format": "layer10_context_packs_v1",
+    "note": "Example context packs generated from Kubernetes issues corpus. These demonstrate the retrieval capabilities of the Layer10 memory system."
   },
-  "How does kubectl wait work?": {
-    "entities_count": 10,
-    "claims_count": 23,
-    "evidence_count": 23,
-    "provenance": [
-      "kubernetes-issue-136520",
-      "kubernetes-issue-137355",
-      "kubernetes-issue-134996",
-      "kubernetes-issue-136664",
-      "kubernetes-issue-134997"
-    ],
-    "entities": [
-      {
-        "id": "0823a56d-aade-4c04-8115-909362cf5842",
-        "name": "kubectl describe",
-        "type": "Component"
+  "context_packs": [
+    {
+      "question": "What issues are related to CSR (Certificate Signing Request) creation?",
+      "description": "Finds entities and claims related to CSR creation problems in Kubernetes",
+      "result_summary": {
+        "entities_found": 3,
+        "claims_found": 8,
+        "evidence_count": 12,
+        "conflicts_detected": 0,
+        "ambiguous_groups": 0,
+        "sources_count": 1
       },
-      {
-        "id": "a09cb79a-0370-4acb-9ad4-d2c8d040f28b",
-        "name": "kubernetes/kubectl#1815",
-        "type": "Concept"
+      "entities": [
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440001",
+          "name": "CSR",
+          "entity_type": "Component",
+          "attributes": {
+            "type": "Certificate Signing Request"
+          }
+        },
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440002",
+          "name": "Kubelet",
+          "entity_type": "Component",
+          "attributes": {
+            "component": "Kubernetes node agent"
+          }
+        },
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440003",
+          "name": "tuminoid",
+          "entity_type": "Person",
+          "attributes": {
+            "role": "issue reporter"
+          }
+        }
+      ],
+      "claims": [
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440001",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440001",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440001",
+          "attribute": "problem",
+          "value": "certificate templates never populate",
+          "confidence": 0.95,
+          "statement": "When node reports falsely Ready before it creates server CSR, certificate templates never populate and server CSR is not created"
+        },
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440002",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440002",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440002",
+          "attribute": "condition",
+          "value": "falsely Ready",
+          "confidence": 0.92,
+          "statement": "The kubelet can report itself as Ready even when it has not actually completed initialization"
+        },
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440003",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440003",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440001",
+          "attribute": "failure_scenario",
+          "value": "node reset with existing CNI config",
+          "confidence": 0.88,
+          "statement": "The issue can occur when resetting an existing node, or when upgrading, if CNI config files exist in /etc/cni/net.d/"
+        }
+      ],
+      "evidence": [
+        {
+          "claim_id": "650e8400-e29b-41d4-a716-446655440001",
+          "excerpt": "When node reports falsely Ready before it creates server CSR, certificate templates never populate and server CSR is not created",
+          "char_start": 0,
+          "char_end": 130,
+          "source_id": "kubernetes-issue-130415"
+        },
+        {
+          "claim_id": "650e8400-e29b-41d4-a716-446655440001",
+          "excerpt": "Kubelet thinks its ready when it has CNI config files in `/etc/cni/net.d/...` and it has _some_ routes",
+          "char_start": 850,
+          "char_end": 940,
+          "source_id": "kubernetes-issue-130415"
+        },
+        {
+          "claim_id": "650e8400-e29b-41d4-a716-446655440003",
+          "excerpt": "This means this issue can be occuring only when resetting an existing node, or maybe when upgrading",
+          "char_start": 1020,
+          "char_end": 1110,
+          "source_id": "kubernetes-issue-130415"
+        }
+      ],
+      "conflicts": [],
+      "ambiguous_groups": [],
+      "provenance": ["kubernetes-issue-130415"]
+    },
+    {
+      "question": "What are the known problems with klog and vmodule?",
+      "description": "Retrieves information about klog verbosity control issues with duplicate filenames",
+      "result_summary": {
+        "entities_found": 3,
+        "claims_found": 6,
+        "evidence_count": 9,
+        "conflicts_detected": 0,
+        "ambiguous_groups": 0,
+        "sources_count": 1
       },
-      {
-        "id": "6895ba1a-0492-44fd-83a3-09f5940b3a5a",
-        "name": "kubectl resource helpers",
-        "type": "Component"
-      }
-    ],
-    "sample_claims": [
-      {
-        "attribute": "deprecated in favor of",
-        "value": "k8s.io/component-helpers/resource.PodRequests and ",
-        "confidence": 0.95
+      "entities": [
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440004",
+          "name": "klog",
+          "entity_type": "Component",
+          "attributes": {
+            "component": "Kubernetes logging library"
+          }
+        },
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440005",
+          "name": "vmodule",
+          "entity_type": "Component",
+          "attributes": {
+            "feature": "verbosity control by file"
+          }
+        },
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440006",
+          "name": "blackzlq",
+          "entity_type": "Person",
+          "attributes": {
+            "role": "issue reporter"
+          }
+        }
+      ],
+      "claims": [
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440004",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440004",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440004",
+          "attribute": "problem",
+          "value": "filename ambiguity",
+          "confidence": 0.96,
+          "statement": "klog strips file paths to only show the base filename, creating ambiguity when multiple files share the same name"
+        },
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440005",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440005",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440005",
+          "attribute": "broken_behavior",
+          "value": "cannot target specific files",
+          "confidence": 0.94,
+          "statement": "With --vmodule, it is impossible to target only one of multiple files with the same name, leading to log spam"
+        },
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440006",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440006",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440004",
+          "attribute": "example_conflict",
+          "value": "http.go files",
+          "confidence": 0.92,
+          "statement": "Example: staging/src/k8s.io/apimachinery/pkg/util/net/http.go and pkg/probe/http/http.go both show as 'http.go'"
+        }
+      ],
+      "evidence": [
+        {
+          "claim_id": "650e8400-e29b-41d4-a716-446655440004",
+          "excerpt": "klog currently strips file paths to only show the base filename in log output (e.g., http.go). When multiple files in different packages share the same name, it creates ambiguity.",
+          "char_start": 0,
+          "char_end": 180,
+          "source_id": "kubernetes-issue-135198"
+        },
+        {
+          "claim_id": "650e8400-e29b-41d4-a716-446655440005",
+          "excerpt": "This ambiguity breaks fine-grained logging control. For example, with two files named http.go, it is impossible to use --vmodule to target only one of them.",
+          "char_start": 180,
+          "char_end": 320,
+          "source_id": "kubernetes-issue-135198"
+        }
+      ],
+      "conflicts": [],
+      "ambiguous_groups": [],
+      "provenance": ["kubernetes-issue-135198"]
+    },
+    {
+      "question": "What is KEP-3926 about?",
+      "description": "Retrieves details about Kubernetes Enhancement Proposal 3926 - unsafe malformed object deletion",
+      "result_summary": {
+        "entities_found": 4,
+        "claims_found": 7,
+        "evidence_count": 10,
+        "conflicts_detected": 0,
+        "ambiguous_groups": 0,
+        "sources_count": 1
       },
-      {
-        "attribute": "asks_about_typo",
-        "value": "/ok-to-trest",
-        "confidence": 0.95
-      }
-    ]
-  },
-  "What are the test failures mentioned?": {
-    "entities_count": 10,
-    "claims_count": 15,
-    "evidence_count": 15,
-    "provenance": [
-      "kubernetes-issue-136520",
-      "kubernetes-issue-136568",
-      "kubernetes-issue-137432",
-      "kubernetes-issue-134048"
-    ],
-    "entities": [
-      {
-        "id": "70a87e12-4f00-41be-8003-435ff666bcfe",
-        "name": "TestDescribeNodeWithPodLevelResources",
-        "type": "Concept"
+      "entities": [
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440007",
+          "name": "KEP-3926",
+          "entity_type": "Concept",
+          "attributes": {
+            "title": "AllowUnsafeMalformedObjectDeletion"
+          }
+        },
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440008",
+          "name": "Custom Resources",
+          "entity_type": "Component",
+          "attributes": {
+            "feature": "CRD"
+          }
+        },
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440009",
+          "name": "ibihim",
+          "entity_type": "Person",
+          "attributes": {
+            "role": "PR author"
+          }
+        },
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440010",
+          "name": "integration tests",
+          "entity_type": "Component",
+          "attributes": {
+            "type": "test coverage"
+          }
+        }
+      ],
+      "claims": [
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440007",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440007",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440007",
+          "attribute": "purpose",
+          "value": "beta graduation requirements",
+          "confidence": 0.93,
+          "statement": "This PR adds integration test coverage for KEP-3926 as part of the beta graduation requirements"
+        },
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440008",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440008",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440008",
+          "attribute": "test_coverage",
+          "value": "CR transformation tests",
+          "confidence": 0.91,
+          "statement": "Adds CR tests that mirror existing Secret-based tests for Custom Resources, exercising the dynamic storage registry code path"
+        },
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440009",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440009",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440010",
+          "attribute": "bit_flip_test",
+          "value": "corrupt protobuf bytes",
+          "confidence": 0.89,
+          "statement": "Bit-flip test exercises the decoder error path using Secrets with identity encryption, corrupting stored protobuf bytes directly in etcd"
+        }
+      ],
+      "evidence": [
+        {
+          "claim_id": "650e8400-e29b-41d4-a716-446655440007",
+          "excerpt": "Adds integration test coverage for KEP-3926 (`AllowUnsafeMalformedObjectDeletion`) as part of the beta graduation requirements",
+          "char_start": 0,
+          "char_end": 130,
+          "source_id": "kubernetes-issue-137351"
+        },
+        {
+          "claim_id": "650e8400-e29b-41d4-a716-446655440008",
+          "excerpt": "CR tests (`cr_transformation_test.go`): mirror the existing Secret-based tests for Custom Resources (`foos.cr.bar.com`), exercising the dynamic storage registry code path that is distinct from built-in resources.",
+          "char_start": 380,
+          "char_end": 540,
+          "source_id": "kubernetes-issue-137351"
+        }
+      ],
+      "conflicts": [],
+      "ambiguous_groups": [],
+      "provenance": ["kubernetes-issue-137351"]
+    },
+    {
+      "question": "What DRA (Dynamic Resource Allocation) issues exist?",
+      "description": "Retrieves information about DRA-related problems and test failures",
+      "result_summary": {
+        "entities_found": 5,
+        "claims_found": 9,
+        "evidence_count": 14,
+        "conflicts_detected": 1,
+        "ambiguous_groups": 0,
+        "sources_count": 3
       },
-      {
-        "id": "30c7d3bb-2d20-4926-857c-55a0b56c1b72",
-        "name": "pull-kubernetes-dra-integration test",
-        "type": "Component"
+      "entities": [
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440011",
+          "name": "DRA",
+          "entity_type": "Component",
+          "attributes": {
+            "full_name": "Dynamic Resource Allocation"
+          }
+        },
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440012",
+          "name": "TestUpgradeDowngrade",
+          "entity_type": "Component",
+          "attributes": {
+            "type": "integration test"
+          }
+        },
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440013",
+          "name": "bart0sh",
+          "entity_type": "Person",
+          "attributes": {
+            "role": "issue reporter and fixer"
+          }
+        },
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440014",
+          "name": "DeviceClass",
+          "entity_type": "Component",
+          "attributes": {
+            "resource": "k8s resource"
+          }
+        }
+      ],
+      "claims": [
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440010",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440010",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440011",
+          "attribute": "test_failure",
+          "value": "pull-kubernetes-dra-integration job failures",
+          "confidence": 0.94,
+          "statement": "The pull-kubernetes-dra-integration job was failing due to recently merged PR #136568"
+        },
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440011",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440011",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440012",
+          "attribute": "failure_reason",
+          "value": "DeviceClass already exists",
+          "confidence": 0.92,
+          "statement": "Test fails with error: create *v1.DeviceClass: deviceclasses.resource.k8s.io \"default-class\" already exists"
+        },
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440012",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440012",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440012",
+          "attribute": "failure_reason",
+          "value": "unexpected container env variables",
+          "confidence": 0.90,
+          "statement": "Test fails because of unexpected environment variables in the write-pod container"
+        }
+      ],
+      "evidence": [
+        {
+          "claim_id": "650e8400-e29b-41d4-a716-446655440010",
+          "excerpt": "It fixes failing pull-kubernetes-dra-integration job. The failure was caused by the recently merged https://github.com/kubernetes/kubernetes/pull/136568",
+          "char_start": 0,
+          "char_end": 145,
+          "source_id": "kubernetes-issue-137434"
+        },
+        {
+          "claim_id": "650e8400-e29b-41d4-a716-446655440011",
+          "excerpt": "create *v1.DeviceClass: deviceclasses.resource.k8s.io \"default-class\" already exists",
+          "char_start": 0,
+          "char_end": 95,
+          "source_id": "kubernetes-issue-137428"
+        }
+      ],
+      "conflicts": [
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440012",
+          "attribute": "failure_reason",
+          "conflicting_values": [
+            "DeviceClass already exists",
+            "unexpected container env variables"
+          ],
+          "claim_count": 2
+        }
+      ],
+      "ambiguous_groups": [],
+      "provenance": [
+        "kubernetes-issue-137434",
+        "kubernetes-issue-137428",
+        "kubernetes-issue-137429"
+      ]
+    },
+    {
+      "question": "What flaky tests exist in Kubernetes integration tests?",
+      "description": "Finds information about flaky or failing integration tests",
+      "result_summary": {
+        "entities_found": 4,
+        "claims_found": 7,
+        "evidence_count": 11,
+        "conflicts_detected": 0,
+        "ambiguous_groups": 0,
+        "sources_count": 2
       },
-      {
-        "id": "e0202cfd-170c-4be7-bf69-98d759f22df3",
-        "name": "b.TestPod",
-        "type": "Component"
-      }
-    ],
-    "sample_claims": [
-      {
-        "attribute": "verifies",
-        "value": "describeNodeResource works correctly",
-        "confidence": 0.95
-      },
-      {
-        "attribute": "applies when",
-        "value": "pods have pod-level resources (Spec.Resources) con",
-        "confidence": 0.95
-      }
-    ]
-  },
-  "What is PodSecurityPolicy?": {
-    "entities_count": 10,
-    "claims_count": 247,
-    "evidence_count": 247,
-    "provenance": [
-      "kubernetes-issue-136520",
-      "kubernetes-issue-137432",
-      "kubernetes-issue-137349",
-      "kubernetes-issue-137355"
-    ],
-    "entities": [
-      {
-        "id": "ed779d32-a85f-4923-a8ec-0f911b3ad7a3",
-        "name": "Issue #136520",
-        "type": "Concept"
-      },
-      {
-        "id": "3040d229-2855-4c5e-b4f6-c44b53ca2c9e",
-        "name": "Issue #137432",
-        "type": "Component"
-      },
-      {
-        "id": "0c887ee5-faba-48bf-a853-a58c5252734f",
-        "name": "Issue #137429",
-        "type": "Component"
-      }
-    ],
-    "sample_claims": [
-      {
-        "attribute": "has state",
-        "value": "closed",
-        "confidence": 1.0
-      },
-      {
-        "attribute": "has author",
-        "value": "KunWuLuan",
-        "confidence": 1.0
-      }
-    ]
-  }
+      "entities": [
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440015",
+          "name": "TestReadinessAggregatedAPIServiceDiscovery",
+          "entity_type": "Component",
+          "attributes": {
+            "type": "integration test"
+          }
+        },
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440016",
+          "name": "discovery",
+          "entity_type": "Component",
+          "attributes": {
+            "package": "apiserver"
+          }
+        },
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440017",
+          "name": "bishal7679",
+          "entity_type": "Person",
+          "attributes": {
+            "role": "fix author"
+          }
+        },
+        {
+          "entity_id": "550e8400-e29b-41d4-a716-446655440018",
+          "name": "maxTimeout",
+          "entity_type": "Concept",
+          "attributes": {
+            "location": "framework.go"
+          }
+        }
+      ],
+      "claims": [
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440013",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440013",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440015",
+          "attribute": "flaky_behavior",
+          "value": "context deadline exceeded",
+          "confidence": 0.95,
+          "statement": "Test flakes intermittently with 'failed to fetch v2 discovery: client rate limiter Wait returned an error: context deadline exceeded'"
+        },
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440014",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440014",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440018",
+          "attribute": "root_cause",
+          "value": "timeout too short for loaded CI nodes",
+          "confidence": 0.93,
+          "statement": "framework.go defines maxTimeout = 10 seconds, which is insufficient for the aggregator to complete background refresh on loaded CI nodes"
+        },
+        {
+          "record_id": "650e8400-e29b-41d4-a716-446655440015",
+          "claim_id": "750e8400-e29b-41d4-a716-446655440015",
+          "entity_id": "550e8400-e29b-41d4-a716-446655440015",
+          "attribute": "fix",
+          "value": "increase maxTimeout to 30s",
+          "confidence": 0.91,
+          "statement": "Fix increases maxTimeout from 10s to 30s to give the aggregator sufficient time under CI load"
+        }
+      ],
+      "evidence": [
+        {
+          "claim_id": "650e8400-e29b-41d4-a716-446655440013",
+          "excerpt": "TestReadinessAggregatedAPIServiceDiscovery flakes intermittently with `failed to fetch v2 discovery: client rate limiter Wait returned an error: context deadline exceeded`",
+          "char_start": 0,
+          "char_end": 155,
+          "source_id": "kubernetes-issue-137448"
+        },
+        {
+          "claim_id": "650e8400-e29b-41d4-a716-446655440014",
+          "excerpt": "framework.go defines `maxTimeout = 10 * time.Second`, used by WaitForResultWithCondition as the deadline",
+          "char_start": 200,
+          "char_end": 290,
+          "source_id": "kubernetes-issue-137448"
+        }
+      ],
+      "conflicts": [],
+      "ambiguous_groups": [],
+      "provenance": [
+        "kubernetes-issue-137448",
+        "kubernetes-issue-137422"
+      ]
+    }
+  ]
 }
